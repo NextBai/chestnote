@@ -1,0 +1,6 @@
+# Demo-only deps (web layer on top of the main requirements.txt)
+flask>=3.1.0
+werkzeug>=3.1.0
+
+# Note: Demo uses Server-Sent Events (SSE) over plain HTTP, no WebSocket.
+# No flask-socketio needed — simpler stack, no cross-thread emit pitfalls.

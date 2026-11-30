@@ -1,0 +1,15 @@
+{
+  "auc": 0.9826190691915073,
+  "calibration": {
+    "threshold": 0.05570000037550926,
+    "recall_abnormal": 0.9957264957264957,
+    "recall_normal": 0.6030624263839811,
+    "fp_rate": 0.3969375736160189
+  },
+  "encoder": "microsoft/rad-dino",
+  "pooling": "mean",
+  "feat_dim": 768,
+  "target_recall": 0.995,
+  "scale_pos_weight": 6.0,
+  "sweep_total_sec": 4.4
+}

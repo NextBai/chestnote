@@ -1,0 +1,19 @@
+# infer/ deploy package — do NOT push model cache
+*.pyc
+__pycache__/
+.pytest_cache/
+*.log
+
+# HuggingFace cache (auto-downloaded on first run)
+cache/
+models/rad-dino/
+models/medgemma-4b-it/
+models/cure/
+
+# 推論輸出
+results/
+output/
+
+# Demo 測試圖(開發時上傳用,不入版)
+demo/static/test*.jpg
+demo/static/test*.png

@@ -1,0 +1,158 @@
+%% CXRxVLM v2 — Gate-Before-Generate 雙層架構藍圖
+%% Date: 2026-07-23 | 作者: 蘇培盛 | ADR-005 | Supersede ADR-003/004
+%% 目標: 一張X光→文字診斷+原圖bbox僅陽性病灶(不標陰性)
+%% 硬體: 單卡 RTX 5090 32GB SM_120 / torch2.11+cu128 / tf5.12 / peft0.19
+
+%% ========== 1. 系統架構圖 ==========
+flowchart TD
+    subgraph SYS["CXRxVLM v2 雙層系統"]
+        direction TB
+        IMG[/"CXR 輸入圖"/]
+        subgraph L1["Layer 1: 結構性兜底 (0% FP)"]
+            GATE["Rad-DINO Gate<br/>frozen ViT-B/14 → CLS(768) → Linear(768→1) → sigmoid<br/>769 params, VinDr 官方 No finding label 訓練"]
+        end
+        subgraph L2["Layer 2: 機率性精煉 (<1% FP)"]
+            GRG["MedGemma4B + CURE GRG adapter<br/>QLoRA NF4 r=16<br/>prompt: Generate a grounded report."]
+            POST["Postprocess<br/>parse GRG → cxcywh→xyxy pixel<br/>NMS IoU>0.5 + min_size filter"]
+            RL["GRPO Refinement (可選/延後)<br/>existence-aware reward<br/>正常吐bbox=-2 / 空=+1 / 異常 IoU reward"]
+        end
+        VIS["Visualize<br/>PIL ImageDraw rectangle + class label"]
+        OUT[/"輸出: 文字診斷 + 原圖 bbox 僅陽性"/]
+        NOUT[/"輸出: No acute findings. + 空 bbox"/]
+
+        IMG --> GATE
+        GATE -->|"P(abnormal) < threshold"| NOUT
+        GATE -->|"P(abnormal) >= threshold"| GRG
+        GRG --> POST --> RL --> VIS --> OUT
+    end
+
+%% ========== 2. 模組關係 ==========
+flowchart LR
+    subgraph MODELS["src/cxrxvlm/models/"]
+        G["gate.py (新)<br/>RadDinoGate"]
+        V["vision.py (改)<br/>RadDinoEncoder.encoder 復用"]
+        CS["cure_stage2.py (新)<br/>MedGemma+CURE 載入/推論"]
+        OC["offclip.py (新,可選)<br/>ContrastiveProjectionMLP"]
+        RL2["rl_refine.py (新)<br/>existence_aware_reward"]
+    end
+    subgraph DATA["src/cxrxvlm/data/"]
+        GD["gate_dataset.py (新)"]
+        CD["cure_dataloaders.py (新)"]
+        PA["padchest_parquet_adapter.py (新)"]
+        NS["negative_sample.py (新)"]
+        RD["rl_datasets.py (新)"]
+        PD["padchest_gr.py (復用)"]
+        MM["mimic.py (復用)"]
+        VB["vinbigdata.py (復用)"]
+    end
+    subgraph INF["src/cxrxvlm/inference/ (復用)"]
+        PP["pipeline.py"]
+        PP2["postprocess.py"]
+        VV["visualize.py"]
+        RR["result.py"]
+    end
+    subgraph SCRIPTS["scripts/"]
+        TG["train_gate.py (新)"]
+        IG["infer_gate.py (新)"]
+        TS["train_stage2.py (新)"]
+        TR["train_grpo_refine.py (新)"]
+    end
+
+    V --> G
+    GD --> TG --> G
+    G --> IG
+    CD --> TS --> CS
+    PA --> CD
+    PD --> PA
+    MM --> NS
+    VB --> NS
+    NS --> TS
+    RD --> TR --> RL2
+    CS --> PP
+    G --> PP
+    PP --> PP2 --> VV --> RR
+
+%% ========== 3. 推論資料流 ==========
+flowchart TD
+    A["image_path"] --> B["PIL.Image.open().convert RGB"]
+    B --> C["Stage0 Gate<br/>AutoImageProcessor shortest_edge=518<br/>Rad-DINO frozen → CLS(768)<br/>Linear(768→1) → sigmoid → P(abnormal)"]
+    C -->|"P < threshold"| D["InferenceResult<br/>report=No acute findings.<br/>bboxes=[] is_normal=True"]
+    C -->|"P >= threshold"| E["Stage1 GRG<br/>apply_chat_template image+Generate a grounded report.<br/>model.generate max_new=512 do_sample=False"]
+    E --> F["Postprocess<br/>parse_grg_output regex<br/>cxcywh→xyxy × img_w/h<br/>min_size filter edge>0.5% AND area>0.1%<br/>NMS IoU>0.5 area proxy"]
+    F --> G{"Phase2 GRPO?"}
+    G -->|"No"| H["Visualize<br/>PIL.rectangle xyxy_pixel<br/>text class label"]
+    G -->|"Yes"| I["GRPO existence reward refine"]
+    I --> H
+    H --> J["InferenceResult<br/>report_text + bboxes + annotated_path + is_normal + meta<br/>save_json"]
+
+%% ========== 4. 訓練課程資料流 ==========
+flowchart TD
+    P0["Phase 0: Gate 訓練 ~18min<br/>VinDr 12k 官方 label<br/>BCE+pos_weight AdamW lr=1e-3<br/>CLS cache npz<br/>threshold calibration recall_ab>=0.995"]
+    P0 -->|"AUC>0.94"| P1["Phase 1: GRG SFT ~24h<br/>PadChest-GR abnormal 8k×2 + normal 2.3k<br/>VinDr 有ann 3.5k + 無ann 8.5k×0.5<br/>MIMIC abnormal 20k×0.3 + normal 45k×0.2<br/>MedGemma4B NF4 QLoRA r=16<br/>lr=2e-5 batch=2 ga=8 grad_ckpt"]
+    P1 -->|"loss收斂 + 50張 IoU>0.25 + FP<5%"| P2["Phase 2: GRPO ~3h (延後)<br/>existence-aware reward<br/>num_generations=4 lr=5e-7<br/>reward>0.8 + holdout mIoU 不退化"]
+    P2 --> P3["Phase 3: OFF-CLIP ~1h (可選跳過)<br/>Rad-DINO CLS 已夠用"]
+    P3 --> EV["Eval<br/>VinDr val 3k size-stratified<br/>PadChest test IoU<br/>PadChest 1456 normal FP rate<br/>XBench cross-domain<br/>門檻: overall>0.30 small>0.10 FP<1%"]
+
+%% ========== 5. 資料最大化使用 (6 dataset × 角色) ==========
+flowchart TD
+    subgraph DDATA["資料盤點 (最大化使用)"]
+        VB2["vinbigdata 187GB<br/>12k有ann(10606N+4394A,29k bbox)<br/>+8489無ann"]
+        PC["padchest_gr 70GB<br/>~8k abnormal grounded<br/>+2304 normal(1456圖)"]
+        MI["mimic 16.7GB<br/>19956 abnormal + 44630 normal"]
+        VR["vindrcxr 7GB<br/>VinDr val eval"]
+        XB["xbench<br/>cross-domain eval"]
+    end
+    VB2 -->|"官方label"| P0G["Phase0 Gate (12k全量)"]
+    VB2 -->|"有ann grounded"| P1G["Phase1 GRG (3511圖)"]
+    VB2 -->|"無ann negative ×0.5 權重0.7"| P1G
+    PC -->|"abnormal grounded ×2"| P1G
+    PC -->|"normal negative"| P1G
+    PC -->|"normal gold-standard"| P2G["Phase2 GRPO existence reward"]
+    MI -->|"abnormal 語言補充 ×0.3"| P1G
+    MI -->|"normal negative ×0.2"| P1G
+    MI -->|"normal ×0.1"| P2G
+    VR --> EVAL["Eval 主評估"]
+    XB --> EVAL
+
+%% ========== 6. 邊界與責任 ==========
+%% Gate: 只做 binary normal/abnormal short-circuit, 不碰 bbox
+%% GRG: 只處理 abnormal 圖, 生成報告+bbox
+%% Postprocess: parse+NMS+filter, 不生成
+%% RL: 機率性精煉, 不改 gate 結構性保證
+%% Gate 與 GRG 特徵空間不對齊 (Rad-DINO vs MedGemma vision) — 不需對齊, gate 只 binary pre-filter
+
+%% ========== 7. 技術選型 ==========
+%% Gate: Rad-DINO ViT-B/14 (CXR 882K 預訓, CLS linear probe 官方驗證)
+%% GRG: MedGemma4B (CXR F1=88.9) + CURE adapter (CVPR2026 Oral, 已下載)
+%% RL: GRPO (TRL) + existence-aware reward (硬約束不可hack)
+%% 砍: LLaMA-8B / coord_tokens 512bin / phase1-4 課程 / rep_penalty
+
+%% ========== 8. 風險點 (R1-R11) ==========
+%% R1 阻斷: Gate AUC<0.94 → 降threshold/換patch mean/砍gate走GRG only
+%% R2 阻斷高: CURE 版本不相容 tf5.12 vs 4.55 → 隔離env/fork修復/降級
+%% R3 中: GRPO reward hacking → existence硬約束+Perceval延後+reward vs mIoU雙軌監控
+%% R4 中高: 8489無ann純度5-15%漏標 → gate禁用/GRG加權0.7/ablation baseline
+%% R5 中高: 小病灶mAP天花板 → 不claim SOTA, 論點改揭示尺度梯度
+%% R6 中: GRPO VRAM溢流 → 降LoRA rank/Online DPO替代/延後RL
+%% R7 低: GRPO訓練長 → 先1000步小量/MVP不跑RL
+%% R8 低: GRG輸出格式異常 → CURE postprocess/regex fallback/改PG模式
+%% R9 低: Gate與GRG特徵不對齊 → gate只binary不需對齊
+%% R10 中: PadChest-GR授權不明 → Arxiv保priority/標註來源
+%% R11 低: flash_attn SM_120不可用 → eager attention fallback
+
+%% ========== 9. 擴充點 ==========
+%% Gate: 可換 patch mean pooling / OFF-CLIP projection 提精度
+%% GRG: 可加 AGRG (需 Chest ImaGenome) 進一步降幻覺
+%% RL: 可加 Perceval PRM token-level penalty (32GB 許可時)
+%% 推論: 可加 WebApp 前端 (ADR-004 後段)
+%% 評估: size-stratified 可擴充 per-class 細分
+
+%% ========== 10. 實作序 (脫險→MVP→完整) ==========
+%% Phase0 假設驗證 (1-2天阻斷級):
+%%   0.1 Gate AUC驗證 (verify_rad_dino_gate.py) AUC>0.94
+%%   0.2 CURE版本相容 1張VinDr GRG推論成功
+%%   0.3 MedGemma4B VRAM 5步煙霧 peak<28GB
+%%   0.4 Gate訓練 80/20 AUC>0.94 儲gate_model.pt
+%% Phase1 MVP (3-5天): Gate+GRG推論管線 + 50張端到端 + size-stratified
+%% Phase2 全量 (7-14天): Gate全量 + GRG SFT 37k + 全量eval
+%% Phase3 RL精煉 (7-14天可選延後): OFF-CLIP + GRPO + RL eval

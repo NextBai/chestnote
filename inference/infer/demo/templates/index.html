@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CXRxVLM — 先過閘再生成</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%230B0E11'/><rect x='3' y='3' width='10' height='10' fill='none' stroke='%23FF9D2E' stroke-width='1.5'/></svg>">
+</head>
+<body>
+
+  <!-- Masthead — minimal, all data, no decoration -->
+  <header class="masthead">
+    <div class="masthead__mark" data-i18n="masthead.mark">CXRxVLM</div>
+    <div class="masthead__sub" data-i18n="masthead.sub">先過閘再生成 · R30 production</div>
+    <div class="masthead__id">
+      <span data-i18n="masthead.id_label">病歷</span>
+      <button class="masthead__reset" id="reset-btn" data-i18n="masthead.reset" title="清除目前影像,回到上傳畫面" hidden>↻ 重置</button>
+      <b id="study-id">—</b>
+      <span data-i18n="masthead.version">· 版本 R30</span>
+    </div>
+  </header>
+
+  <!-- Workstation: viewport + column above, log strip below -->
+  <main class="workstation">
+
+    <!-- ── Viewport ─────────────────────────────────────── -->
+    <section class="viewport-wrap">
+      <div class="viewport-meta" id="viewport-meta" hidden>
+        <span data-i18n-html="viewport.meta.modality">類別 <b>CR</b></span>
+        <span data-i18n-html="viewport.meta.w">寬 <b id="img-w">—</b></span>
+        <span data-i18n-html="viewport.meta.h">高 <b id="img-h">—</b></span>
+        <span data-i18n-html="viewport.meta.study">病歷 <b id="img-study">—</b></span>
+      </div>
+
+      <!-- Empty state — drop zone, before any image is loaded -->
+      <div class="viewport-empty" id="dropzone">
+        <div class="viewport-empty__icon"><b data-i18n="viewport.empty.icon">CR</b></div>
+        <div class="viewport-empty__title" data-i18n="viewport.empty.title">開啟胸部 X 光影像</div>
+        <div class="viewport-empty__hint" data-i18n="viewport.empty.hint">拖曳圖片到此處 · 或點擊瀏覽 · 支援 JPG / PNG</div>
+        <input type="file" id="file-input" accept="image/jpeg,image/png" hidden>
+        <div class="viewport-empty__accept"></div>
+      </div>
+
+      <!-- Loaded X-ray with bboxes overlay (hidden until first image) -->
+      <div class="viewport-stage" id="stage" hidden>
+        <img id="xray" alt="胸部 X 光">
+        <div class="viewport-bbox-layer" id="bbox-layer"></div>
+        <div class="viewport-overlay" id="overlay">
+          <div class="viewport-overlay__chip">
+            <span class="dot"></span>
+            <span id="overlay-text" data-i18n="overlay.initializing">初始化中</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Control column ───────────────────────────────── -->
+    <aside class="column">
+
+      <!-- VERDICT -->
+      <section class="section" id="section-verdict">
+        <div class="section__label" data-i18n="section.verdict">判讀結果</div>
+        <div class="verdict verdict--pending" id="verdict">
+          <div class="verdict__word" id="verdict-word">—</div>
+          <div class="verdict__sub" id="verdict-sub" data-i18n="verdict.pending.sub">等待影像</div>
+        </div>
+      </section>
+
+      <!-- THRESHOLD GAUGE (signature element) -->
+      <section class="section" id="section-gauge">
+        <div class="section__label" data-i18n="section.gauge">閘門機率</div>
+        <div class="gauge">
+          <div class="gauge__axis" id="gauge-axis">
+            <div class="gauge__fill is-computing" id="gauge-fill"></div>
+            <div class="gauge__threshold" id="gauge-threshold" style="bottom: 50%"></div>
+          </div>
+          <div class="gauge__body">
+            <div class="gauge__scale">
+              <div>1.00</div>
+              <div>0.50</div>
+              <div>0.00</div>
+            </div>
+            <div class="gauge__readout" id="gauge-readout">
+              <b id="gauge-p">—</b>
+              <em data-i18n="gauge.p_label">p(異常)</em>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LATENCY -->
+      <section class="section" id="section-latency">
+        <div class="section__label" data-i18n="section.latency">推論時延</div>
+        <div class="latency">
+          <div class="latency__cell">
+            <div class="latency__label" data-i18n="latency.gate">閘門</div>
+            <div class="latency__value" id="lat-gate">—<em>ms</em></div>
+          </div>
+          <div class="latency__cell">
+            <div class="latency__label" data-i18n="latency.cure">CURE</div>
+            <div class="latency__value" id="lat-cure">—<em>ms</em></div>
+          </div>
+          <div class="latency__cell">
+            <div class="latency__label" data-i18n="latency.total">總計</div>
+            <div class="latency__value" id="lat-total">—<em>ms</em></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINDINGS -->
+      <section class="section" id="section-findings">
+        <div class="section__label">
+          <span data-i18n="section.findings">發現病灶</span>
+          <span id="findings-count" style="color: var(--text-3); margin-left: auto;">(0)</span>
+        </div>
+        <ul class="findings" id="findings">
+          <li class="findings__empty" data-i18n="findings.empty">無待分析病灶</li>
+        </ul>
+        <button class="findings__export" id="export-btn" data-i18n="findings.export" hidden>⬇ 匯出標註圖</button>
+      </section>
+
+      <!-- REPORT -->
+      <section class="section" id="section-report">
+        <div class="section__label" data-i18n="section.report">接地報告</div>
+        <div class="report" id="report">
+          <span data-i18n="report.empty">請拖入胸部 X 光以開始推論。</span>
+        </div>
+      </section>
+
+      <!-- HALLUCINATION RISK -->
+      <section class="section" id="section-risk">
+        <div class="section__label" data-i18n="section.risk">品質標記</div>
+        <div class="risk" id="risk">
+          <div class="risk__item risk__item--info" data-i18n="risk.awaiting">等待第一張影像</div>
+        </div>
+      </section>
+
+    </aside>
+
+    <!-- ── Log strip ────────────────────────────────────── -->
+    <section class="log-strip is-collapsed" id="log-strip">
+      <div class="log-strip__head">
+        <button class="log-strip__toggle" id="log-toggle" aria-expanded="false" title="收合/展開日誌">
+          <span class="log-strip__toggle-icon">▾</span>
+          <span class="log-strip__title" data-i18n="log.title">推論日誌</span>
+        </button>
+        <span class="log-strip__title" id="log-count" style="color: var(--text-3);">0 行</span>
+        <button class="log-strip__clear" id="log-clear" data-i18n="log.clear">清除</button>
+      </div>
+      <div class="log-stream" id="log-stream">
+        <div class="log-line log-line--info">
+          <span class="log-line__ts">--:--:--</span>
+          <span class="log-line__lvl" data-i18n="log.line.system">系統</span>
+          <span class="log-line__msg" data-i18n="log.system.ready">工作站就緒。請拖入胸部 X 光以開始。</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- i18n 必須先載,再載 app.js -->
+  <script src="{{ url_for('static', filename='i18n.js') }}"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
