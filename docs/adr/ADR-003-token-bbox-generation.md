@@ -127,7 +127,7 @@ ADR-001/002 的「監督式 cross-attention grounding loss」(L_ground) 路線, 
 ## 參考來源（2026/07/18 tavily 查證）
 
 - Scalable Spatially Grounded 2D VLM for Radiology: https://arxiv.org/html/2606.20477v2
-- GIV-CXR (CVPR 2026 Workshop, mIoU 68.12): https://openaccess.thecvf.com/content/CVPR2026W/Med-Reasoner/papers/Bavana_GIV-CXR_*.pdf
+- GIV-CXR (CVPR 2026 Workshop, mIoU 68.12): https://openaccess.thecvf.com/content/CVPR2026W/Med-Reasoner/html/Bavana_GIV-CXR_Densely_Grounded_Visually_Interpretable_Chest_X-ray_Question_Answering_Dataset_CVPRW_2026_paper.html
 - VALOR (arXiv 2512.16201, 2025/12): https://arxiv.org/abs/2512.16201
 - VividMed (NAACL 2025): https://aclanthology.org/2025.naacl-long.89.pdf
 - RF-DETR (ICLR 2026): https://arxiv.org/abs/2511.09554

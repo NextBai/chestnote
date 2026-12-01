@@ -95,10 +95,10 @@
 - RT-DETRv4: https://arxiv.org/abs/2510.25257
 - Rad-DINO: https://arxiv.org/abs/2401.10815 , https://huggingface.co/microsoft/rad-dino
 - DEIMv2-L 權重（作者指定）: https://huggingface.co/alessioarcara/deimv2-deimv2_dinov3_l_coco
-- MS-CXR: https://physionet.org/content/ms-cxr/1.0.0/
+- MS-CXR: https://physionet.org/content/ms-cxr/1.1.0/
 - VinDr-CXR: https://physionet.org/content/vindr-cxr/1.0.0/
 - Octopus: https://arxiv.org/abs/2404.01744
 - VividMed: https://arxiv.org/abs/2410.12694
 - MedMO: https://arxiv.org/abs/2602.06965
 - XBench: https://arxiv.org/abs/2510.19599
-- GIV-CXR: https://openaccess.thecvf.com/content/CVPR2026W/Med-Reasoner/
+- GIV-CXR: https://openaccess.thecvf.com/CVPR2026_workshops/Med-Reasoner

@@ -118,10 +118,13 @@ Web demo：`cd inference/infer && pip install -r demo/requirements.txt && python
 | 訓練端（torch-free） | `pytest`（倉庫根） | **18 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試、發布閘（倉內無 Coding Agent 檔） |
 | 推論端（CPU torch） | `cd inference/infer && pytest` | **113 passed** | config、preprocess、pipeline、postprocess、result、visualize、utils、smoke |
 | 語法檢查 | `python -m compileall -q .` | exit 0 | 全部 `.py` |
+| 繁體字形閘門 | `python tools/zh_variant_scan.py` | `[OK] 未發現簡體字形` | 全倉文字檔（`.md`／`.py`／`.mmd`／`.yml`／`.gitignore`／`LICENSE`）逐碼位比對簡體專用字形 |
 
 GitHub Actions（`.github/workflows/ci.yml`）拆成 `core` 與 `inference` 兩個 job，原因是倉庫同時存在
 `src/cxrxvlm/` 與 `inference/infer/cxrxvlm/` 兩份**同名套件**：同一 pytest 程序收集兩邊測試會因名稱綁定
-而直接中斷（`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`）。CI **跳過**所有需要
+而直接中斷（`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`）。繁體字形閘門掛在
+`core` job 的測試之後，因為它是純文字檢查、不需要 torch，失敗時能直接指出第幾行的哪個字形。
+CI **跳過**所有需要
 GPU、gated 權重或資料集的測試；上述數字為實測（Python 3.12.10，公開發布樹，不含資料與權重）。
 
 ## 8. 資料授權／Data Licensing

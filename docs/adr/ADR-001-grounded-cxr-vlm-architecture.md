@@ -67,7 +67,7 @@
 
 ### Milestone Roadmap（作者 2026/07/17 裁定分階段採納）
 
-採「Option 1 為主幹 + Option 3 為 M2 grounding 增強」雙里程碑：
+採「Option 1 為主幹 + Option 3 為 M2 grounding 增強」雙里程碑：<!-- zh-variant:allow 理由：「里程碑」是繁體正詞（里程＋碑），此處的「里」不是簡體寫錯的「裡」，字形閘門對它是誤判，故就地豁免而非改字 -->
 
 - **Milestone 1（主幹，Phase 1–4）**：雙視覺 encoder、功能正交。
   - 偵測：DEIMv2-L 原生 DINOv3-L（零 STA 改造）→ VinDr 微調 → object queries + bbox。

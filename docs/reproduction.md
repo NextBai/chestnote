@@ -181,7 +181,8 @@ not paste images or annotations into Issues.
 
 ## 8. CI 行為 / CI behaviour
 
-`.github/workflows/ci.yml` 有兩個 job：`core`（僅裝 `pytest`，跑 `compileall` 與倉庫根 `pytest`，
-實測 18 passed）與 `inference`（裝 CPU torch 後在 `inference/infer` 跑 `pytest`，實測 113 passed）。
+`.github/workflows/ci.yml` 有兩個 job：`core`（僅裝 `pytest`，跑 `compileall`、倉庫根 `pytest`，
+實測 18 passed，再跑 `tools/zh_variant_scan.py` 繁體字形閘門）與 `inference`（裝 CPU torch 後在
+`inference/infer` 跑 `pytest`，實測 113 passed）。
 CI **不會**跑任何需要 GPU、gated 權重或資料的腳本；`scripts/verify_*` 與 `scripts/train_*` 只在 CI 中被
 `compileall` 覆蓋到語法層級。

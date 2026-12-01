@@ -118,11 +118,14 @@ Full environment, training, evaluation and the known script defects: [`docs/repr
 | Core (torch-free) | `pytest` (repo root) | **18 passed** | bbox parsing, NMS, CURE GRG collate, smoke tests, publication gate (no agent files) |
 | Inference (CPU torch) | `cd inference/infer && pytest` | **113 passed** | config, preprocess, pipeline, postprocess, result, visualize, utils, smoke |
 | Syntax check | `python -m compileall -q .` | exit 0 | every `.py` file |
+| Traditional-Chinese glyph gate | `python tools/zh_variant_scan.py` | `[OK] 未發現簡體字形` | every text file in the tree (`.md`, `.py`, `.mmd`, `.yml`, plus extensionless `.gitignore` / `LICENSE`), compared codepoint by codepoint |
 
 GitHub Actions (`.github/workflows/ci.yml`) runs two jobs, `core` and `inference`, because the repository
 contains two **same-named packages**, `src/cxrxvlm/` and `inference/infer/cxrxvlm/`: collecting both suites in
 one pytest process binds the name to a single directory and aborts with
-`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`. CI **skips** everything that needs a GPU,
+`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`. The glyph gate runs in `core` right after
+the test suite: it is plain-text only, needs no torch, and reports the exact line and codepoint when it fails.
+CI **skips** everything that needs a GPU,
 gated weights or a dataset; the numbers above were measured on Python 3.12.10 in this public tree, which
 contains no data and no weights.
 
