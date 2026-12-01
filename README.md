@@ -48,7 +48,7 @@ MedGemma-4B＋CURE. On 500 balanced VinDr-CXR images the structural score is 78.
 - **把不確定性算給你看**：Wilson 95% CI、精確二項 McNemar、Wald 95% CI 差分與不一致對數可靠性分級
   （`scripts/r34_final_mcnemar.py`）；與 Lingshu-7B 的 78.0% vs 74.2% 差距 **p = 0.104，不顯著**。
 - **交付可執行的推論與展示**：部署包 `inference/infer/`（CLI＋Flask/SSE Web demo，繁中介面）與
-  **130 個通過的測試**（訓練端 17＋推論端 113，見第 7 節）。
+  **131 個通過的測試**（訓練端 18＋推論端 113，見第 7 節）。
 
 ## 4. 架構／Architecture
 
@@ -104,7 +104,7 @@ hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/m
 
 # ③ 執行推論或測試
 cd inference/infer && python -m run --image path/to/xray.jpg --output results/   # 部署包 CLI
-pytest                                            # 訓練端 17 個測試（倉庫根）
+pytest                                            # 訓練端 18 個測試（倉庫根）
 cd inference/infer && pytest                      # 推論端 113 個測試（需 CPU torch）
 ```
 
@@ -115,7 +115,7 @@ Web demo：`cd inference/infer && pip install -r demo/requirements.txt && python
 
 | 套件／suite | 指令／command | 結果／result | 涵蓋範圍／scope |
 |---|---|---|---|
-| 訓練端（torch-free） | `pytest`（倉庫根） | **17 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試 |
+| 訓練端（torch-free） | `pytest`（倉庫根） | **18 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試、發布閘（倉內無 Coding Agent 檔） |
 | 推論端（CPU torch） | `cd inference/infer && pytest` | **113 passed** | config、preprocess、pipeline、postprocess、result、visualize、utils、smoke |
 | 語法檢查 | `python -m compileall -q .` | exit 0 | 全部 `.py` |
 

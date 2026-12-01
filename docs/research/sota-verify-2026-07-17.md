@@ -85,7 +85,7 @@
 
 - **最強 scoop 風險**：Octopus-v2 延伸醫學、VividMed 加端到端 DETR、RadVLM 系列加偵測 head。
 - **創新窗口 3–6 個月**。目標 AAAI 2027（~2026/08 截止）或 Medical Image Analysis。
-- **禁止框架**：「首個 grounded 醫療 VLM」（已被占）。**正確框架**：「首個端到端 detection-conditioned CXR VLM, 含監督式 cross-attention grounding loss 與 size-aware 小病灶加權」。
+- **禁止框架**：「首個 grounded 醫療 VLM」（已被佔）。**正確框架**：「首個端到端 detection-conditioned CXR VLM, 含監督式 cross-attention grounding loss 與 size-aware 小病灶加權」。
 
 ## 來源（關鍵）
 

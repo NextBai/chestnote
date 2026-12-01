@@ -89,7 +89,7 @@ ADR-001/002 的「監督式 cross-attention grounding loss」(L_ground) 路線, 
 2. **size-stratified lesion grounding 評估**（小/中/大病灶分層 IoU）— XBench 原生僅 per-class 平均 IoU 無分層; GIV-CXR 評 anatomical (36 結構) 不評 size 分層。lesion size-stratified 評估框架, 初步查證未見先例。**可防守度: 中**（偏評估方法論貢獻, 非模型創新）。
 3. **任務差異化: lesion grounding**（14 病灶, VinDr-CXR）vs GIV-CXR anatomical grounding（36 解剖結構）— lesion 更難（病灶小、多樣、類別不平衡）, 評估協議對齊 GIV-CXR mIoU 但任務不同, 不能直接宣稱對齊 68。**可防守度: 高**（任務本身是貢獻, 但需實證 lesion mIoU）。
 
-**誠實框架（禁止宣稱）**: 「首個 grounded CXR VLM」已被 VividMed/MAIRA-2/GIV-CXR 占。可宣稱: 「Rad-DINO 三層特徵注入的 size-aware lesion grounding CXR VLM」, 主軸為三層特徵 + size-stratified lesion 評估的組合, 待作者定調單一主軸。
+**誠實框架（禁止宣稱）**: 「首個 grounded CXR VLM」已被 VividMed/MAIRA-2/GIV-CXR 佔。可宣稱: 「Rad-DINO 三層特徵注入的 size-aware lesion grounding CXR VLM」, 主軸為三層特徵 + size-stratified lesion 評估的組合, 待作者定調單一主軸。
 
 **★ 主軸定案（2026/07/18 作者裁）**: **size-stratified lesion grounding** 為 paper main contribution。
 - 主創新: 小/中/大病灶分層 IoU 評估 + 14 病灶 lesion grounding 任務（VinDr-CXR）。
@@ -98,7 +98,7 @@ ADR-001/002 的「監督式 cross-attention grounding loss」(L_ground) 路線, 
 - 論文敘事: 「lesion grounding 比 anatomical grounding 更難（病灶小、多樣、類別不平衡）, 故提出 size-stratified 評估證明小病灶定位能力」。
 - 實證門檻: 需 lesion mIoU + 小病灶層 IoU 顯著優於 baseline 才守得住（大訓練後驗證）。
 
-**待查證（影響能否宣稱首例）**: (a) Rad-DINO 多層特徵注入 VLM 是否有先例; (b) size-stratified lesion grounding eval 是否有先例。若被占則降級為「組合應用」貢獻。
+**待查證（影響能否宣稱首例）**: (a) Rad-DINO 多層特徵注入 VLM 是否有先例; (b) size-stratified lesion grounding eval 是否有先例。若被佔則降級為「組合應用」貢獻。
 
 ### R13 深查證結果（2026/07/18 tavily, Phase 1 訓練期間平行查證）
 

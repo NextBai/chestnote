@@ -123,7 +123,7 @@ headroom **~12–15 GB free**。完整架構（含 M2 Frozen-DETR 增強）5090 
 - **立即**：可啟動實作，無需等 STA 改造研究。須立即啟動 PhysioNet 認證（CITI 訓練 + DUA，2–4 週）。
 - **中期**：Phase 3 僅 1,162 對，過擬合風險高 → Phase 4 合成資料為必選項，非可選。
 - **長期**：若 `L_ground` 訓練不穩，降級為交替凍結或移除 `L_size`（ablation 驗證增量 <2% 則簡化）。
-- **發表**：定位為「首個端到端 detection-conditioned CXR VLM，含監督式 cross-attention grounding loss 與 size-aware 小病灶加權」。**禁止**框架為「首個 grounded 醫療 VLM」（已被 VividMed/MAIRA-2 占）。
+- **發表**：定位為「首個端到端 detection-conditioned CXR VLM，含監督式 cross-attention grounding loss 與 size-aware 小病灶加權」。**禁止**框架為「首個 grounded 醫療 VLM」（已被 VividMed/MAIRA-2 佔）。
 
 ## Open Risks（待追蹤風險）
 

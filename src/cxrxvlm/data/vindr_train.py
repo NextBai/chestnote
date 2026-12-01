@@ -70,5 +70,5 @@ class VinDrTrainDataset(Dataset):
             "sentence_en": label,  # PadChest 介面對齊 (PathACollate 用 label 代模板)
             "bbox": bbox_xyxy_norm,
             "label": label,
-            "patient_id": str(img_id),  # 配對鍵占位 (VinDr 不需 img_index 配對)
+            "patient_id": str(img_id),  # 配對鍵佔位 (VinDr 不需 img_index 配對)
         }
