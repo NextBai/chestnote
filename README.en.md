@@ -45,7 +45,7 @@ abnormal hit rate — but the gain over the gate-only baseline is only **+1.8pp*
   of the score difference and a reliability tier based on discordant-pair counts
   (`scripts/r34_final_mcnemar.py`); the 78.0% vs 74.2% gap against Lingshu-7B is **p = 0.104, not significant**.
 - **Delivered runnable inference and a demo**: deployment package `inference/infer/` (CLI + Flask/SSE web
-  demo, Traditional-Chinese UI) and **129 passing tests** (16 core + 113 inference, see section 7).
+  demo, Traditional-Chinese UI) and **130 passing tests** (17 core + 113 inference, see section 7).
 
 ## 4. Architecture
 
@@ -80,7 +80,7 @@ in-sample**. Scripts, artifact filenames and credibility labels for every cell:
 | **Structural score** | **78.0%** | [74.2%, 81.4%] | 500 / balanced draw | `scripts/verify_e2e_50.py` |
 | Gate-only (no generation layer) | 76.2% | [70.6%, 81.1%] | 500 / same images | `scripts/verify_e2e_gate_only.py` |
 | Lingshu-7B `D_fewshot` (baseline) | 74.2% | [68.4%, 79.2%] | 500 / ids aligned 1:1 | `scripts/verify_e2e_lingshu7b_dfewshot_seed42.py` |
-| Gate val AUC / threshold | 0.98262 / 0.05570 | — | validation 20% / VinDr (not an independent test split) | `infer/models/threshold.json.DEPRECATED` |
+| Gate val AUC / threshold | 0.98262 / 0.05570 | — | validation 20% / VinDr (not an independent test split) | `docs/evidence/threshold.json.DEPRECATED` |
 | Calibration recall_abnormal / recall_normal | 0.99573 / 0.60306 | — | validation 20% / VinDr (as above) | same file |
 | Mean / median latency | 4,917 ms / 34 ms per image | — | 500 (265 short-circuited) | `scripts/verify_e2e_50.py` |
 | Quality flag triggered | 57/500 = 11.4% | — | 500 | `inference/infer/cxrxvlm/inference/pipeline.py` F-17 |
@@ -104,7 +104,7 @@ hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/m
 
 # 3) Run inference or the tests
 cd inference/infer && python -m run --image path/to/xray.jpg --output results/   # deployment CLI
-pytest                                            # 16 core tests (repo root)
+pytest                                            # 17 core tests (repo root)
 cd inference/infer && pytest                      # 113 inference tests (needs CPU torch)
 ```
 
@@ -115,7 +115,7 @@ Full environment, training, evaluation and the known script defects: [`docs/repr
 
 | Suite | Command | Result | Coverage |
 |---|---|---|---|
-| Core (torch-free) | `pytest` (repo root) | **16 passed** | bbox parsing, NMS, CURE GRG collate, smoke tests |
+| Core (torch-free) | `pytest` (repo root) | **17 passed** | bbox parsing, NMS, CURE GRG collate, smoke tests |
 | Inference (CPU torch) | `cd inference/infer && pytest` | **113 passed** | config, preprocess, pipeline, postprocess, result, visualize, utils, smoke |
 | Syntax check | `python -m compileall -q .` | exit 0 | every `.py` file |
 

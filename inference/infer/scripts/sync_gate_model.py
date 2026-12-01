@@ -1,11 +1,11 @@
-"""gate_model.pt 同步腳本 — 從研究側複製到部署側,含 SHA256 校驗。
+"""gate_model.pt 同步腳本 — 把訓練端產出複製到部署包,含 SHA256 校驗。
 
 用法:
-    python infer/scripts/sync_gate_model.py
+    cd inference/infer && python scripts/sync_gate_model.py
 
 流程:
-  1. 讀取 source (CXRxVLM/results/gate/gate_model.pt) SHA256
-  2. 若 target (infer/models/gate_model.pt) 已存在且相同 → 跳過
+  1. 讀取 source (results/gate/gate_model.pt) SHA256 — scripts/train_gate.py 的產出
+  2. 若 target (inference/infer/models/gate_model.pt) 已存在且相同 → 跳過
   3. 否則複製 + 驗證
   4. 漂移時印出警告
 """
@@ -19,10 +19,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-INFER_DIR = Path(__file__).resolve().parent.parent
-REPO = INFER_DIR.parent  # CXRxVLM_Inference
-CXRVLM_REPO = REPO.parent / "CXRxVLM"
-SOURCE = CXRVLM_REPO / "results" / "gate" / "gate_model.pt"
+INFER_DIR = Path(__file__).resolve().parent.parent            # <repo>/inference/infer
+REPO_ROOT = INFER_DIR.parents[1]                              # <repo>
+SOURCE = REPO_ROOT / "results" / "gate" / "gate_model.pt"     # scripts/train_gate.py 的產出
 TARGET = INFER_DIR / "models" / "gate_model.pt"
 
 
@@ -38,7 +37,7 @@ def sha256_of(path: Path) -> str:
 def main() -> int:
     if not SOURCE.exists():
         logger.error(f"ERROR: source 不存在: {SOURCE}")
-        logger.info("請先從 CXRxVLM 專案執行 gate 訓練")
+        logger.info("請先在倉庫根執行 python scripts/train_gate.py --pooling mean，或依 docs/reproduction.md 第 3 節從 Hugging Face 下載 gate_model.pt")
         return 1
 
     source_hash = sha256_of(SOURCE)

@@ -16,7 +16,7 @@
 | 理由 / reason | 說明 / detail |
 |---|---|
 | 平台限制 | GitHub Free 的 LFS 只有 10 GiB 儲存＋10 GiB 月流量，單檔上限 100 MB；VinDr COCO 轉檔約 3.8 GB、PadChest-GR 影像 parquet 約 70 GB，**不可能**走 LFS |
-| 授權限制 | VinDr-CXR、PadChest、MIMIC-CXR 皆屬研究用途資料，再分发受原條款約束；gated 模型的授權綁定**個人** HF 帳號，無法轉移 |
+| 授權限制 | VinDr-CXR、PadChest、MIMIC-CXR 皆屬研究用途資料，再分發受原條款約束；gated 模型的授權綁定**個人** HF 帳號，無法轉移 |
 | 個資風險 | 胸部 X 光＋報告屬健康資料，即便來自公開競賽資料集，重新打包上傳仍是對受試者的二次散布 |
 | 設計決定 | 因此本倉採「**程式碼＋文件＋可重現指令**」發布，權重放 Hugging Face（`LawrenceBai/cxrxvlm-gate`），資料一律由使用者自行取得 |
 
@@ -65,9 +65,9 @@ PadChest-GR 與 MIMIC 的社群鏡像尤其如此。若你要把本倉的任一�
 
 | 模型 ID（程式碼內字串） | 角色 | 授權／存取條件 | 出現在 |
 |---|---|---|---|
-| `microsoft/rad-dino` | Gate 視覺骨幹（ViT-B/14，凍結） | MIT（HF model card 標示） | `scripts/train_gate.py`、`inference/infer/cxrxvlm/inference/config.py`、`infer/` 與 `src/` 兩側 pipeline |
+| `microsoft/rad-dino` | Gate 視覺骨幹（ViT-B/14，凍結） | MIT（HF model card 標示） | `scripts/train_gate.py`、`inference/infer/cxrxvlm/inference/config.py`、`src/cxrxvlm/inference/pipeline.py`、`inference/infer/cxrxvlm/inference/pipeline.py` |
 | `google/medgemma-4b-it` | 報告生成骨幹 | **GATED**：需自行在 Hugging Face 同意 Google Health AI Developer Foundations 條款並取得存取權 | `scripts/infer_cxr.py`、`scripts/train_phase2_grg_sft.py`、`inference/infer/cxrxvlm/inference/config.py` |
-| `pamessina/medgemma-4b-it-cure` | CURE grounded-report LoRA adapter（第三方上傳） | 掛在 gated 的 MedGemma 之上使用；授權依原上傳者標示，**本倉不重新分发** | 同上 |
+| `pamessina/medgemma-4b-it-cure` | CURE grounded-report LoRA adapter（第三方上傳） | 掛在 gated 的 MedGemma 之上使用；授權依原上傳者標示，**本倉不重新分發** | 同上 |
 | `unsloth/medgemma-1.5-4b-it` | 失敗實驗（MedGemma-1.5 特徵閘門、hybrid 第二道） | 同 MedGemma 系（gated） | `scripts/extract_mg15_features.py`、`scripts/train_mg15_gate.py` |
 | `lingshu-medical-mllm/Lingshu-7B` | 對比基線（zero-shot） | 依該模型 HF 頁面條款，同樣需要帳號同意 | `scripts/verify_e2e_lingshu7b.py`、`scripts/verify_e2e_lingshu7b_dfewshot_seed42.py` |
 | `LawrenceBai/cxrxvlm-gate` | **本專案產出**：769 參數 gate checkpoint + 校準記錄 | MIT（隨本倉程式碼）；不含任何影像資料 | `docs/reproduction.md` 第 3 節 |

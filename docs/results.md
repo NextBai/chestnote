@@ -133,7 +133,7 @@ high-side draw.** We publish the worse-looking but more defensible number.
 
 ## 5. Gate 校準與閾值消融 / Gate calibration and threshold ablation
 
-**可直接在倉內查證 / verifiable inside the repo** — `infer/models/threshold.json.DEPRECATED`（與作者本機
+**可直接在倉內查證 / verifiable inside the repo** — `docs/evidence/threshold.json.DEPRECATED`（與作者本機
 `results/gate/threshold.json` 內容一致，檔名 `.DEPRECATED` 是因為 threshold 已寫進 checkpoint，推論端
 不再讀該 JSON）：
 
@@ -318,7 +318,7 @@ support **no** claim about diagnosis, localisation quality, or clinical deployme
 
 ## 8. 引用檔名索引 / Filename index used above
 
-在倉內 / inside the repo: `infer/models/threshold.json.DEPRECATED`, `src/cxrxvlm/inference/preprocess.py`,
+在倉內 / inside the repo: `docs/evidence/threshold.json.DEPRECATED`, `src/cxrxvlm/inference/preprocess.py`,
 `src/cxrxvlm/inference/pipeline.py`, `src/cxrxvlm/inference/prompts.py`, `src/cxrxvlm/inference/postprocess.py`,
 `src/cxrxvlm/data/cure_grg_collate.py`, `scripts/train_gate.py`, `scripts/sweep_gate.py`,
 `scripts/verify_e2e_50.py`, `scripts/verify_e2e_gate_only.py`, `scripts/verify_e2e_lingshu7b.py`,

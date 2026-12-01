@@ -82,8 +82,10 @@ python scripts/train_gate.py --pooling mean --target_recall 0.995
 **注意 / caveat**：`scripts/train_gate.py` 的 `--pooling` 預設是 `cls`，而生產 checkpoint 的校準記錄是
 `mean`。**一定要帶 `--pooling mean`**，否則推論端的 masked mean pooling 會與你的 ckpt 不一致，閘門會把
 大量異常圖判成正常（這是本專案踩過的真實坑，見 `docs/results.md` 第 5 節）。
-`scripts/sync_gate_model.py`（兩份）是研究側 → 部署側的 SHA256 同步工具，但它硬編碼了舊的外部目錄結構
-（`../CXRxVLM_Inference/CXRxVLM_infer_R30_production`），在公開佈局下路徑不成立，請直接複製檔案。
+`inference/infer/scripts/sync_gate_model.py` 是研究側 → 部署側的 SHA256 同步工具（上面 B) 的捷徑）：
+以倉庫根為基準把 `results/gate/gate_model.pt` 複製到 `inference/infer/models/` 並驗證 SHA256，
+用法 `cd inference/infer && python scripts/sync_gate_model.py`。倉根過去另有一份同名腳本，指向
+`../CXRxVLM_Inference/…` 這種不在此佈局的外部目錄，2026-12-01 隨重複的倉根 `infer/` 一併刪除。
 
 ## 4. 資料取得 / Dataset acquisition
 
@@ -180,6 +182,6 @@ not paste images or annotations into Issues.
 ## 8. CI 行為 / CI behaviour
 
 `.github/workflows/ci.yml` 有兩個 job：`core`（僅裝 `pytest`，跑 `compileall` 與倉庫根 `pytest`，
-實測 16 passed）與 `inference`（裝 CPU torch 後在 `inference/infer` 跑 `pytest`，實測 113 passed）。
+實測 17 passed）與 `inference`（裝 CPU torch 後在 `inference/infer` 跑 `pytest`，實測 113 passed）。
 CI **不會**跑任何需要 GPU、gated 權重或資料的腳本；`scripts/verify_*` 與 `scripts/train_*` 只在 CI 中被
 `compileall` 覆蓋到語法層級。

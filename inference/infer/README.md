@@ -37,7 +37,7 @@ huggingface-cli login
 # 3. 確認 gate ckpt 在位 (或從研究側同步)
 ls models/gate_model.pt   # 9 KB
 # 若不在,從研究側同步:
-python infer/scripts/sync_gate_model.py
+python scripts/sync_gate_model.py
 ```
 
 **首次跑**會自動下載:
@@ -99,7 +99,7 @@ python -m demo.app
 
 ```python
 import sys
-sys.path.insert(0, ".")  # infer/ 根目錄
+sys.path.insert(0, ".")  # inference/infer/ 根目錄
 
 from cxrxvlm.inference import CXRInferencePipeline
 
@@ -143,7 +143,7 @@ print(f"P(abnormal) = {p:.4f} | verdict: {'ABN' if p >= ckpt['threshold'] else '
 
 - [ ] `pip install -r requirements.txt` 成功
 - [ ] `huggingface-cli login` 完成 + 接受 `google/medgemma-4b-it` 授權
-- [ ] `models/gate_model.pt` 在位 (9 KB) — 可用 `python infer/scripts/sync_gate_model.py` 同步
+- [ ] `models/gate_model.pt` 在位 (9 KB) — 可用 `python scripts/sync_gate_model.py` 同步
 - [ ] `python -m run --image test.jpg --output /tmp/test_out/` 跑通
 - [ ] VRAM 監控 < 12 GB (4-bit 模式)
 - [ ] Latency: Gate ~100ms + CURE ~5s = ~5.1s/張 (RTX 5090)
@@ -233,6 +233,6 @@ find . -type d -name __pycache__ -exec rm -rf {} +
 
 **僅研究用途・非醫療器材・不得用於臨床診斷。**
 
-**版本**: R30 production（2026-07-30，本目錄為維護中的部署包）
+**版本**: R30 production（2026-07-30，倉庫內唯一維護中的推論包）
 **維護者**: `NextBai`（GitHub）／`LawrenceBai`（Hugging Face）
 **硬體驗證**: RTX 5090 + Ultra 9 285（CUDA 12.8、torch 2.11.0）；CPU 亦可執行（較慢）

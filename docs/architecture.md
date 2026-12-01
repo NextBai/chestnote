@@ -150,13 +150,23 @@ an autonomous diagnosis. The normal path returns the fixed string
 15,000 image ids while only 12,000 converted images exist, so 3,000 (20%) are dropped with an audit
 report. **All end-to-end numbers in this repo are drawn from the cleaned 12,000-image pool.**
 
-## 8. 兩份 `cxrxvlm` 套件與推薦路徑 / Two `cxrxvlm` packages and the supported path
+## 8. 兩個 `cxrxvlm` 套件與 CI 為何拆成兩個 job / Two `cxrxvlm` packages and why CI runs two jobs
 
-**繁中**：倉庫同時存在 `infer/`（top-level）與 `inference/infer/` 兩份結構相似的推論程式碼，兩者都含
-一個名為 `cxrxvlm` 的套件。經逐檔比對後判定 **`inference/infer/` 是目前維護的部署包、
-`infer/` 是較舊的快照**，依據如下：
+**繁中**：本倉有兩個以 `cxrxvlm` 為名的套件——訓練端的 `src/cxrxvlm/` 與部署端的
+`inference/infer/cxrxvlm/`。兩者刻意不同步：前者隨論文迭代，後者鎖在 R30 production
+（自述版本日期 2026-07-30），常數模組、例外處理與測試各自演化。
 
-| 證據 / evidence | `infer/` | `inference/infer/` |
+**這兩個同名套件不能在同一個 pytest 程序裡一起收集**：倉庫根的 `pytest.ini` 用 `testpaths = tests`
+把收集範圍限死，`inference/infer/pytest.ini` 則把 `inference/infer` 放進 `sys.path`；若在同一程序收集
+兩邊測試，`cxrxvlm` 名稱會先綁到其中一個目錄，實測結果為
+`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`（收集階段直接中斷）。**這就是 CI 拆成
+`core` 與 `inference` 兩個 job 的原因**（見 `.github/workflows/ci.yml`）。
+
+**歷史：曾經有第三份。** 2026-12-01 之前，倉庫根另有一棵 `infer/`，是 R30 部署包的較舊複製，經逐檔
+比對確認它與 `inference/infer/` 已有 10 個同路徑檔案漂移（下表為判定依據）。較舊那份已整棵刪除，
+讀者不必再判斷「該跑哪一個」：
+
+| 證據 / evidence | 已刪除的 `infer/` | 保留的 `inference/infer/` |
 |---|---|---|
 | 自述版本日期 / self-declared date（`README.md` 末行） | 2026-07-29 | **2026-07-30** |
 | 常數集中化管理 / centralised constants | 無 `config.py`，常數內嵌 `pipeline.py` | **有 `cxrxvlm/inference/config.py`** |
@@ -164,23 +174,27 @@ report. **All end-to-end numbers in this repo are drawn from the cleaned 12,000-
 | 測試 / tests | 無 `tests/`、無 `pytest.ini` | **8 個測試檔、113 個測試、自有 `pytest.ini`** |
 | Web demo | 無 | `demo/`（Flask + SSE + i18n） |
 | Gate README 範例片段的 pooling | 用 `last_hidden_state[:, 0]`（CLS） | 明確註明「本倉 ckpt 用 mean pooling 訓練（非 CLS）」 |
-| `models/threshold.json.DEPRECATED` | 存在（舊門檻檔殘留） | 已移除，`config.py` F-09 標為 dead file |
 
-**因此推薦路徑是 `inference/infer/`。** 兩份套件不能在同一個 pytest 程序裡一起收集：倉庫根的
-`pytest.ini` 用 `testpaths = tests` 把範圍限死，`inference/infer/pytest.ini` 則把 `inference/infer`
-加入 `sys.path`；若在同一程序收集兩邊測試，`cxrxvlm` 名稱會先綁到其中一個目錄，實測結果為
-`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`（收集階段直接中斷）。
-這也是 CI 拆成 `core` 與 `inference` 兩個 job 的原因。**頂層 `infer/` 暫不刪除**：它是 R30 部署快照，
-是否移除應由作者決定（見公開報告的「仍需人工確認項」）。
+舊快照唯一無法取代的檔案是閘門校準快照 `models/threshold.json.DEPRECATED`。部署包在執行期不讀它
+（`config.py` 的 F-09 已把同檔標為 dead file，門檻一律以 checkpoint 內的 `threshold` 為準），它留下的
+理由只剩一個：讓 README 與 `docs/results.md` 引用的 AUC 0.98262／門檻 0.05570 能在倉內查證。因此它
+改放 `docs/evidence/threshold.json.DEPRECATED`。同步工具同理：倉根那份 `scripts/sync_gate_model.py`
+指向一個不在此佈局的外部目錄，同樣刪除，只保留 `inference/infer/scripts/sync_gate_model.py`
+（用法見 `docs/reproduction.md` 第 3 節）。
 
-**EN**: The repo ships two near-duplicate inference trees, both exposing a package named `cxrxvlm`.
-File-by-file comparison shows `inference/infer/` is the maintained deployment package and top-level
-`infer/` is an older snapshot (table above: later self-declared date, `config.py`, narrowed exceptions,
-113 tests, demo app, corrected pooling documentation, dead threshold file removed). Use
-`inference/infer/`. Both suites cannot be collected in one pytest process — `cxrxvlm` binds to a single
-directory and collection aborts with `ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`,
-which is exactly why CI runs two separate jobs. The top-level `infer/` snapshot is intentionally left in
-place; whether to delete it is an owner decision.
+**EN**: Two packages carry the name `cxrxvlm` — `src/cxrxvlm/` on the training side and
+`inference/infer/cxrxvlm/` in the deployment package (pinned to R30 production). They are deliberately
+not kept in sync, and they cannot be collected in one pytest process: the root `pytest.ini` restricts
+collection to `tests`, while `inference/infer/pytest.ini` puts `inference/infer` on `sys.path`; a shared
+run binds `cxrxvlm` to one directory and aborts with
+`ModuleNotFoundError: No module named 'cxrxvlm.inference.config'`. That is why CI runs two jobs. Until
+2026-12-01 a third copy sat at the repo root (`infer/`), an older snapshot of the R30 package whose ten
+same-path files had already drifted (table above). It has been deleted, so there is exactly one
+inference tree to run. Its one irreplaceable file — the gate-calibration snapshot
+`models/threshold.json.DEPRECATED`, a dead file at runtime per F-09 — now lives at
+`docs/evidence/threshold.json.DEPRECATED`, keeping the published AUC/threshold figures verifiable inside
+the repo. The duplicate root `scripts/sync_gate_model.py`, which pointed at a directory that does not
+exist in this layout, was removed with it.
 
 ## 9. 未實作的設計項目 / Design items not implemented here
 

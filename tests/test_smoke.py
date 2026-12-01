@@ -115,6 +115,27 @@ def test_torch_load_weights_only():
                 assert False, f"torch.load without weights_only=True in {p}: {line.strip()}"
 
 
+def test_repo_ships_one_inference_tree():
+    """驗證推論交付物在倉內只有一份,且不在倉根。
+
+    倉根曾經另有一棵 `infer/`（R30 部署包的較舊複製,10 個同路徑檔案已漂移）,讀者必須先判斷
+    「該跑哪一個」。2026-12-01 已整棵刪除,唯一無法取代的校準快照改放 `docs/evidence/`。
+    這個檢查讓重複再次出現時 CI 直接失敗,而不是在讀者的重現過程中失敗。
+    """
+    assert not (REPO / "infer").exists(), "倉根 infer/ 已合併到 inference/infer/,不得再出現"
+    expected = {
+        "run.py": "inference/infer/run.py",
+        "sync_gate_model.py": "inference/infer/scripts/sync_gate_model.py",
+        "config.py": "inference/infer/cxrxvlm/inference/config.py",
+        "threshold.json.DEPRECATED": "docs/evidence/threshold.json.DEPRECATED",
+    }
+    skip = {".git", "__pycache__", ".pytest_cache"}
+    for name, rel in expected.items():
+        hits = sorted(p.relative_to(REPO).as_posix() for p in REPO.rglob(name)
+                      if not skip & set(p.parts))
+        assert hits == [rel], f"{name} 應只存在於 {rel}，實得 {hits}"
+
+
 if __name__ == "__main__":
     test_syntax_all_py()
     test_prompts_constants_exist()
@@ -125,4 +146,5 @@ if __name__ == "__main__":
     test_hallucination_risk_assessment()
     test_medical_disclaimer_in_normal_report()
     test_torch_load_weights_only()
+    test_repo_ships_one_inference_tree()
     print("ALL SMOKE TESTS PASSED")

@@ -16,7 +16,7 @@ venv/
 credentials.json
 secrets*.json
 
-# 訓練產物與模型權重（改由 Hugging Face 分发）
+# 訓練產物與模型權重（改由 Hugging Face 分發）
 *.pt
 *.pth
 *.ckpt

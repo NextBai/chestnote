@@ -81,7 +81,7 @@
   > `scripts/train_gate.py` 的 **sklearn `LogisticRegression(C=1.0, max_iter=2000,`
   > `class_weight={0:1, 1:scale_pos_weight})`**，80/20 **stratified** split、`random_state=42`、
   > AUC 與 threshold 校準都在 **validation 20%** 上做；特徵聚合為 **masked mean pooling（768-d）**而非本節寫的
-  > CLS，`scale_pos_weight=6.0`、threshold 0.0557（見 `infer/models/threshold.json.DEPRECATED`）。
+  > CLS，`scale_pos_weight=6.0`、threshold 0.0557（見 `docs/evidence/threshold.json.DEPRECATED`）。
   > 本節保留原始決策文字以維持時間線，但**任何公開引用都應以勘誤值為準**。
 - Threshold calibration：recall_abnormal ≥ 0.995（不漏診），最大化 recall_normal
 - 推論：P < threshold → short-circuit 輸出 "No acute findings." + 空 bbox；P >= threshold → 送 Stage2

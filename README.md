@@ -48,7 +48,7 @@ MedGemma-4B＋CURE. On 500 balanced VinDr-CXR images the structural score is 78.
 - **把不確定性算給你看**：Wilson 95% CI、精確二項 McNemar、Wald 95% CI 差分與不一致對數可靠性分級
   （`scripts/r34_final_mcnemar.py`）；與 Lingshu-7B 的 78.0% vs 74.2% 差距 **p = 0.104，不顯著**。
 - **交付可執行的推論與展示**：部署包 `inference/infer/`（CLI＋Flask/SSE Web demo，繁中介面）與
-  **129 個通過的測試**（訓練端 16＋推論端 113，見第 7 節）。
+  **130 個通過的測試**（訓練端 17＋推論端 113，見第 7 節）。
 
 ## 4. 架構／Architecture
 
@@ -80,7 +80,7 @@ flowchart LR
 | **Structural score** | **78.0%** | [74.2%, 81.4%] | 500／平衡抽樣 | `scripts/verify_e2e_50.py` |
 | Gate-only（無生成層） | 76.2% | [70.6%, 81.1%] | 500／同一批 | `scripts/verify_e2e_gate_only.py` |
 | Lingshu-7B `D_fewshot`（基線） | 74.2% | [68.4%, 79.2%] | 500／image id 逐一對齊 | `scripts/verify_e2e_lingshu7b_dfewshot_seed42.py` |
-| Gate val AUC／門檻 | 0.98262／0.05570 | — | validation 20%／VinDr（非獨立 test） | `infer/models/threshold.json.DEPRECATED` |
+| Gate val AUC／門檻 | 0.98262／0.05570 | — | validation 20%／VinDr（非獨立 test） | `docs/evidence/threshold.json.DEPRECATED` |
 | 校準 recall_abnormal／recall_normal | 0.99573／0.60306 | — | validation 20%／VinDr（同上） | 同上 |
 | 平均／中位延遲 | 4,917 ms／34 ms 每張 | — | 500（265 張被短路） | `scripts/verify_e2e_50.py` |
 | 品質標記觸發 | 57/500 = 11.4% | — | 500 | `inference/infer/cxrxvlm/inference/pipeline.py` F-17 |
@@ -104,7 +104,7 @@ hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/m
 
 # ③ 執行推論或測試
 cd inference/infer && python -m run --image path/to/xray.jpg --output results/   # 部署包 CLI
-pytest                                            # 訓練端 16 個測試（倉庫根）
+pytest                                            # 訓練端 17 個測試（倉庫根）
 cd inference/infer && pytest                      # 推論端 113 個測試（需 CPU torch）
 ```
 
@@ -115,7 +115,7 @@ Web demo：`cd inference/infer && pip install -r demo/requirements.txt && python
 
 | 套件／suite | 指令／command | 結果／result | 涵蓋範圍／scope |
 |---|---|---|---|
-| 訓練端（torch-free） | `pytest`（倉庫根） | **16 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試 |
+| 訓練端（torch-free） | `pytest`（倉庫根） | **17 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試 |
 | 推論端（CPU torch） | `cd inference/infer && pytest` | **113 passed** | config、preprocess、pipeline、postprocess、result、visualize、utils、smoke |
 | 語法檢查 | `python -m compileall -q .` | exit 0 | 全部 `.py` |
 
