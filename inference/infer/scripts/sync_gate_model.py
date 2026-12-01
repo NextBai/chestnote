@@ -78,4 +78,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    # 直接執行時才把 logger 接到 stdout；被匯入時維持靜默，由呼叫端決定處理方式。
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     raise SystemExit(main())
