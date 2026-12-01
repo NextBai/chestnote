@@ -45,7 +45,7 @@ abnormal hit rate — but the gain over the gate-only baseline is only **+1.8pp*
   of the score difference and a reliability tier based on discordant-pair counts
   (`scripts/r34_final_mcnemar.py`); the 78.0% vs 74.2% gap against Lingshu-7B is **p = 0.104, not significant**.
 - **Delivered runnable inference and a demo**: deployment package `inference/infer/` (CLI + Flask/SSE web
-  demo, Traditional-Chinese UI) and **131 passing tests** (18 core + 113 inference, see section 7).
+  demo, Traditional-Chinese UI) and **132 passing tests** (19 core + 113 inference, see section 7).
 
 ## 4. Architecture
 
@@ -115,7 +115,7 @@ Full environment, training, evaluation and the known script defects: [`docs/repr
 
 | Suite | Command | Result | Coverage |
 |---|---|---|---|
-| Core (torch-free) | `pytest` (repo root) | **18 passed** | bbox parsing, NMS, CURE GRG collate, smoke tests, publication gate (no agent files) |
+| Core (torch-free) | `pytest` (repo root) | **19 passed** | bbox parsing, NMS, CURE GRG collate, smoke tests, publication gate (no agent files), GitHub/Hugging Face link allowlist |
 | Inference (CPU torch) | `cd inference/infer && pytest` | **113 passed** | config, preprocess, pipeline, postprocess, result, visualize, utils, smoke |
 | Syntax check | `python -m compileall -q .` | exit 0 | every `.py` file |
 | Traditional-Chinese glyph gate | `python tools/zh_variant_scan.py` | `[OK] 未發現簡體字形` | every text file in the tree (`.md`, `.py`, `.mmd`, `.yml`, plus extensionless `.gitignore` / `LICENSE`), compared codepoint by codepoint |

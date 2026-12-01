@@ -48,7 +48,7 @@ MedGemma-4B＋CURE. On 500 balanced VinDr-CXR images the structural score is 78.
 - **把不確定性算給你看**：Wilson 95% CI、精確二項 McNemar、Wald 95% CI 差分與不一致對數可靠性分級
   （`scripts/r34_final_mcnemar.py`）；與 Lingshu-7B 的 78.0% vs 74.2% 差距 **p = 0.104，不顯著**。
 - **交付可執行的推論與展示**：部署包 `inference/infer/`（CLI＋Flask/SSE Web demo，繁中介面）與
-  **131 個通過的測試**（訓練端 18＋推論端 113，見第 7 節）。
+  **132 個通過的測試**（訓練端 19＋推論端 113，見第 7 節）。
 
 ## 4. 架構／Architecture
 
@@ -115,7 +115,7 @@ Web demo：`cd inference/infer && pip install -r demo/requirements.txt && python
 
 | 套件／suite | 指令／command | 結果／result | 涵蓋範圍／scope |
 |---|---|---|---|
-| 訓練端（torch-free） | `pytest`（倉庫根） | **18 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試、發布閘（倉內無 Coding Agent 檔） |
+| 訓練端（torch-free） | `pytest`（倉庫根） | **19 passed** | bbox 解析、NMS、CURE GRG collate、煙霧測試、發布閘（倉內無 Coding Agent 檔）、倉內 GitHub／Hugging Face 連結只走白名單 |
 | 推論端（CPU torch） | `cd inference/infer && pytest` | **113 passed** | config、preprocess、pipeline、postprocess、result、visualize、utils、smoke |
 | 語法檢查 | `python -m compileall -q .` | exit 0 | 全部 `.py` |
 | 繁體字形閘門 | `python tools/zh_variant_scan.py` | `[OK] 未發現簡體字形` | 全倉文字檔（`.md`／`.py`／`.mmd`／`.yml`／`.gitignore`／`LICENSE`）逐碼位比對簡體專用字形 |
