@@ -1,6 +1,6 @@
-# cxr-grounded-report — Gate-Before-Generate：先用 769 個參數決定「有沒有異常」，再讓 MedGemma 畫框
+# ChestNote — 胸腔 X 光報告生成（先判斷存在性）
 
-![CI](https://github.com/NextBai/cxr-grounded-report/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/NextBai/chestnote/actions/workflows/ci.yml/badge.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/cxrxvlm-gate)
@@ -156,7 +156,7 @@ PadChest-GR／MIMIC-CXR 的載入器雖在倉內，但公布的數字未以它�
   year   = {2026},
   note   = {Course project / thesis research artefacts, preprint status: not peer reviewed.
             Research use only; not a medical device.},
-  url    = {https://github.com/NextBai/cxr-grounded-report}
+  url    = {https://github.com/NextBai/chestnote}
 }
 ```
 

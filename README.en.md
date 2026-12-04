@@ -1,6 +1,6 @@
-# cxr-grounded-report — Gate-Before-Generate: 769 parameters decide *whether* something is abnormal before MedGemma draws a box
+# ChestNote — Chest X-ray Report Generation (Existence First)
 
-![CI](https://github.com/NextBai/cxr-grounded-report/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/NextBai/chestnote/actions/workflows/ci.yml/badge.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/cxrxvlm-gate)
@@ -162,7 +162,7 @@ with your own Hugging Face account. Details and acquisition steps:
   year   = {2026},
   note   = {Course project / thesis research artefacts, preprint status: not peer reviewed.
             Research use only; not a medical device.},
-  url    = {https://github.com/NextBai/cxr-grounded-report}
+  url    = {https://github.com/NextBai/chestnote}
 }
 ```
 

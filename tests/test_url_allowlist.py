@@ -26,7 +26,7 @@ SKIP_DIR_PARTS = {".git", "node_modules", "__pycache__", ".pytest_cache"}
 
 # 自有資產（repo／model／Space）與本倉實際引用的上游，逐條列明。
 ALLOW_PREFIXES = (
-    "https://github.com/NextBai/cxr-grounded-report",  # 本倉，含 CI badge
+    "https://github.com/NextBai/chestnote",  # 本倉，含 CI badge
     "https://huggingface.co/LawrenceBai/cxrxvlm-gate",  # 權重倉
     "https://huggingface.co/microsoft/rad-dino",  # 上游胸影像編碼器
     "https://huggingface.co/microsoft/maira-2",  # 上游胸影像自編碼模型
