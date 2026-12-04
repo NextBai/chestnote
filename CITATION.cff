@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this code or the reported results, please cite the paper below."
+title: "Gate-Before-Generate: Output-Presence Routing for Chest X-ray Report Generation"
+abstract: "A dual-layer architecture in which a 769-parameter gate decides whether an abnormality exists before a language model generates a grounded chest X-ray report."
+authors:
+  - family-names: Bai
+    given-names: Tung-Chu
+    alias: Lawrence Bai
+  - family-names: Yeh
+    given-names: Sheng-Cheng
+repository-code: "https://github.com/NextBai/cxr-grounded-report"
+url: "https://doi.org/10.64898/2026.08.11.26360223"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-04"
+keywords:
+  - chest X-ray
+  - report generation
+  - vision-language model
+  - MedGemma
+preferred-citation:
+  type: article
+  title: "Gate-Before-Generate: A Dual-Layer Architecture for Output-Presence Routing in Chest X-ray Report Generation"
+  authors:
+    - family-names: Bai
+      given-names: Tung-Chu
+    - family-names: Yeh
+      given-names: Sheng-Cheng
+  year: 2026
+  doi: "10.64898/2026.08.11.26360223"
+  url: "https://doi.org/10.64898/2026.08.11.26360223"
