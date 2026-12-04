@@ -3,7 +3,7 @@
 ![CI](https://github.com/NextBai/chestnote/actions/workflows/ci.yml/badge.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/cxrxvlm-gate)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chestnote-gate)
 
 > **Research use only・Not a medical device・Not for clinical diagnosis.**
 > This repository ships no medical images, no annotation files and no model weights — only code, tests and
@@ -100,7 +100,7 @@ python -m pip install pytest                     # or just run the core tests
 # 2) Get weights (gate checkpoint lives on Hugging Face; MedGemma is gated - accept the terms yourself)
 pip install -U "huggingface_hub"
 hf auth login                                    # accept the google/medgemma-4b-it terms in a browser first
-hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/models
+hf download LawrenceBai/chestnote-gate gate_model.pt --local-dir inference/infer/models
 
 # 3) Run inference or the tests
 cd inference/infer && python -m run --image path/to/xray.jpg --output results/   # deployment CLI

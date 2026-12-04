@@ -18,7 +18,7 @@
 | 平台限制 | GitHub Free 的 LFS 只有 10 GiB 儲存＋10 GiB 月流量，單檔上限 100 MB；VinDr COCO 轉檔約 3.8 GB、PadChest-GR 影像 parquet 約 70 GB，**不可能**走 LFS |
 | 授權限制 | VinDr-CXR、PadChest、MIMIC-CXR 皆屬研究用途資料，再分發受原條款約束；gated 模型的授權綁定**個人** HF 帳號，無法轉移 |
 | 個資風險 | 胸部 X 光＋報告屬健康資料，即便來自公開競賽資料集，重新打包上傳仍是對受試者的二次散布 |
-| 設計決定 | 因此本倉採「**程式碼＋文件＋可重現指令**」發布，權重放 Hugging Face（`LawrenceBai/cxrxvlm-gate`），資料一律由使用者自行取得 |
+| 設計決定 | 因此本倉採「**程式碼＋文件＋可重現指令**」發布，權重放 Hugging Face（`LawrenceBai/chestnote-gate`），資料一律由使用者自行取得 |
 
 `.gitignore` 已排除 `data/`、`results/`、`*.pt`、`*.pth`、`*.onnx`、`*.png` 產物與 HF cache；這不是防呆，
 而是發布前提。
@@ -70,7 +70,7 @@ PadChest-GR 與 MIMIC 的社群鏡像尤其如此。若你要把本倉的任一�
 | `pamessina/medgemma-4b-it-cure` | CURE grounded-report LoRA adapter（第三方上傳） | 掛在 gated 的 MedGemma 之上使用；授權依原上傳者標示，**本倉不重新分發** | 同上 |
 | `unsloth/medgemma-1.5-4b-it` | 失敗實驗（MedGemma-1.5 特徵閘門、hybrid 第二道） | 同 MedGemma 系（gated） | `scripts/extract_mg15_features.py`、`scripts/train_mg15_gate.py` |
 | `lingshu-medical-mllm/Lingshu-7B` | 對比基線（zero-shot） | 依該模型 HF 頁面條款，同樣需要帳號同意 | `scripts/verify_e2e_lingshu7b.py`、`scripts/verify_e2e_lingshu7b_dfewshot_seed42.py` |
-| `LawrenceBai/cxrxvlm-gate` | **本專案產出**：769 參數 gate checkpoint + 校準記錄 | MIT（隨本倉程式碼）；不含任何影像資料 | `docs/reproduction.md` 第 3 節 |
+| `LawrenceBai/chestnote-gate` | **本專案產出**：769 參數 gate checkpoint + 校準記錄 | MIT（隨本倉程式碼）；不含任何影像資料 | `docs/reproduction.md` 第 3 節 |
 
 ## 5. 第三方智慧財產聲明 / Third-party notice
 

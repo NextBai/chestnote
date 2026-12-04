@@ -3,7 +3,7 @@
 ![CI](https://github.com/NextBai/chestnote/actions/workflows/ci.yml/badge.svg)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/)
-[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/cxrxvlm-gate)
+[![Model](https://img.shields.io/badge/🤗-model-yellow)](https://huggingface.co/LawrenceBai/chestnote-gate)
 
 > **僅研究用途・非醫療器材・不得用於臨床診斷／Research use only・Not a medical device・Not for clinical diagnosis.**
 > 本倉不含醫學影像、標註檔與模型權重，只發布程式碼、測試與技術文件。
@@ -100,7 +100,7 @@ python -m pip install pytest                     # 或只跑訓練端測試
 # ② 取得權重（gate checkpoint 放 Hugging Face；MedGemma 屬 gated 模型，需你自行同意條款）
 pip install -U "huggingface_hub"
 hf auth login                                    # 先在瀏覽器同意 google/medgemma-4b-it 條款
-hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/models
+hf download LawrenceBai/chestnote-gate gate_model.pt --local-dir inference/infer/models
 
 # ③ 執行推論或測試
 cd inference/infer && python -m run --image path/to/xray.jpg --output results/   # 部署包 CLI

@@ -72,7 +72,7 @@ hf auth whoami
 
 ```bash
 # A) 從作者的 HF repo 下載（若該 repo 已公開）
-hf download LawrenceBai/cxrxvlm-gate gate_model.pt --local-dir inference/infer/models
+hf download LawrenceBai/chestnote-gate gate_model.pt --local-dir inference/infer/models
 
 # B) 自己重訓（需 VinDr-CXR，見第 4 節）
 python scripts/train_gate.py --pooling mean --target_recall 0.995
