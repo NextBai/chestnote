@@ -124,7 +124,7 @@ def _select_cure_prompts(p_abnormal: float) -> tuple[str, str, str]:
     """
     if p_abnormal >= CURE_HIGH_P_THRESHOLD:
         return CURE_PROMPTS["high"][0], CURE_PROMPTS["high"][1], "high"
-    if p_abnormal >= 0.0:  # 任何正數,涵蓋所有 ABN case
+    if p_abnormal >= DEFAULT_GATE_THRESHOLD:
         return CURE_PROMPTS["low"][0], CURE_PROMPTS["low"][1], "low"
     return CURE_PROMPTS["norm"][0], CURE_PROMPTS["norm"][1], "norm"
 
